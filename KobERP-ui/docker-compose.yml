@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  koberp-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: koberp-ui
+    ports:
+      - "5173:5173"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - .:/app
+      - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+networks:
+  koberp-network:
+    driver: bridge

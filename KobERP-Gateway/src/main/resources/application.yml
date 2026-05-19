@@ -1,0 +1,178 @@
+server:
+  port: ${SERVER_PORT:8000}
+
+spring:
+  application:
+    name: koberp-gateway
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://${AUTH0_DOMAIN:dev-0fctiydjurknv8h4.us.auth0.com}/
+
+  cloud:
+    gateway:
+      # İstek/yanıt boyutu limiti (dosya yüklemeleri için)
+      httpclient:
+        max-header-size: 65536
+
+      default-filters:
+        # Tüm gateway hatalarını standart formata dönüştür
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+
+      routes:
+
+        # ─────────────────────────────────────────────
+        # 1. Stock Service  →  koberp-stock-service:8080
+        #    context-path: /api
+        #    endpoints: /stock-items/**, /stock-movements/**, /stock-counts/**
+        # ─────────────────────────────────────────────
+        - id: stock-service
+          uri: ${SERVICES_STOCK_URL:http://koberp-stock-service:8080}
+          predicates:
+            - Path=/api/stock-items, /api/stock-items/**, /api/stock-movements, /api/stock-movements/**, /api/stock-counts, /api/stock-counts/**
+
+        # ─────────────────────────────────────────────
+        # 2. Sales Service  →  koberp-sales-service:8080
+        # ─────────────────────────────────────────────
+        - id: sales-service
+          uri: ${SERVICES_SALES_URL:http://koberp-sales-service:8080}
+          predicates:
+            - Path=/api/sales, /api/sales/**
+
+        # ─────────────────────────────────────────────
+        # 3. Purchase Service  →  koberp-purchasing-service:8080
+        # ─────────────────────────────────────────────
+        - id: purchase-service
+          uri: ${SERVICES_PURCHASE_URL:http://koberp-purchasing-service:8080}
+          predicates:
+            - Path=/api/purchase-invoices, /api/purchase-invoices/**, /api/purchase-orders, /api/purchase-orders/**, /api/purchase-requests, /api/purchase-requests/**, /api/suppliers, /api/suppliers/**
+
+        # ─────────────────────────────────────────────
+        # 4. Expense Service  →  koberp-expense-service:8080
+        # ─────────────────────────────────────────────
+        - id: expense-service
+          uri: ${SERVICES_EXPENSE_URL:http://koberp-expense-service:8080}
+          predicates:
+            - Path=/api/expenses, /api/expenses/**
+
+        # ─────────────────────────────────────────────
+        # 5. JobPost Service  →  koberp-jobpost-service:8085
+        # ─────────────────────────────────────────────
+        - id: jobpost-service
+          uri: ${SERVICES_JOBPOST_URL:http://koberp-jobpost-service:8085}
+          predicates:
+            - Path=/api/job-posts, /api/job-posts/**, /api/applications, /api/applications/**, /api/cv/**
+
+        # ─────────────────────────────────────────────
+        # 6. Production Service  →  koberp-production-service:8089
+        #    context-path: /api
+        # ─────────────────────────────────────────────
+        - id: production-service
+          uri: ${SERVICES_PRODUCTION_URL:http://koberp-production-service:8089}
+          predicates:
+            - Path=/api/production-orders, /api/production-orders/**, /api/boms, /api/boms/**, /api/workstations, /api/workstations/**, /api/capacity/**, /api/mrp/**, /api/production-costs, /api/production-costs/**
+
+        # ─────────────────────────────────────────────
+        # 7. Project Service  →  koberp-project-service:8092
+        #    context-path: /api
+        # ─────────────────────────────────────────────
+        - id: project-service
+          uri: ${SERVICES_PROJECT_URL:http://koberp-project-service:8092}
+          predicates:
+            - Path=/api/projects, /api/projects/**, /api/timesheets, /api/timesheets/**
+
+        # ─────────────────────────────────────────────
+        # 8. Field Service  →  koberp-fieldservice-service:8090
+        #    context-path: /api
+        # ─────────────────────────────────────────────
+        - id: field-service
+          uri: ${SERVICES_FIELD_URL:http://koberp-fieldservice-service:8090}
+          predicates:
+            - Path=/api/tickets, /api/tickets/**, /api/devices, /api/devices/**, /api/maintenance, /api/maintenance/**
+
+        # ─────────────────────────────────────────────
+        # 9. Finance Service  →  koberp-finance-service:8088
+        # ─────────────────────────────────────────────
+        - id: finance-service
+          uri: ${SERVICES_FINANCE_URL:http://koberp-finance-service:8088}
+          predicates:
+            - Path=/dashboard/**
+
+        # ─────────────────────────────────────────────
+        # 10. Employee Service  →  koberp-employee-service:8080
+        # ─────────────────────────────────────────────
+        - id: employee-service
+          uri: ${SERVICES_EMPLOYEE_URL:http://koberp-employee-service:8080}
+          predicates:
+            - Path=/employees, /employees/**, /internal/employees, /internal/employees/**
+
+        # ─────────────────────────────────────────────
+        # 11. Document Service  →  koberp-document-service:8080
+        # ─────────────────────────────────────────────
+        - id: document-service
+          uri: ${SERVICES_DOCUMENT_URL:http://koberp-document-service:8080}
+          predicates:
+            - Path=/documents, /documents/**
+
+        # ─────────────────────────────────────────────
+        # 12. AI Service (Python/FastAPI)  →  koberp-ai-backend:8004
+        # ─────────────────────────────────────────────
+        - id: ai-service
+          uri: ${SERVICES_AI_URL:http://koberp-ai-backend:8004}
+          predicates:
+            - Path=/api/v1/**
+
+        # ─────────────────────────────────────────────
+        # 13. User / Auth Service  →  koberp-user-service:8080
+        #     Auth0 entegrasyonu, kullanıcı profili
+        # ─────────────────────────────────────────────
+        - id: user-service
+          uri: ${SERVICES_USER_URL:http://koberp-user-service:8080}
+          predicates:
+            - Path=/user/**
+
+        # ─────────────────────────────────────────────
+        # 16. Admin API  →  koberp-user-service:8080
+        #     Yerel admin girişi ile kullanıcı yönetimi
+        # ─────────────────────────────────────────────
+        - id: admin-api
+          uri: ${SERVICES_USER_URL:http://koberp-user-service:8080}
+          predicates:
+            - Path=/admin, /admin/**
+
+        # ─────────────────────────────────────────────
+        # 14. Fleet Service  →  koberp-fleet-service:8080
+        #     Filo ve Lojistik Yönetimi
+        # ─────────────────────────────────────────────
+        - id: fleet-service
+          uri: ${SERVICES_FLEET_URL:http://koberp-fleet-service:8080}
+          predicates:
+            - Path=/api/fleet/**
+
+        # ─────────────────────────────────────────────
+        # 15. Quality Service  →  koberp-quality-service:8080
+        #     Kalite Yönetim Sistemi (QMS) - Doküman & DÖF
+        # ─────────────────────────────────────────────
+        - id: quality-service
+          uri: ${SERVICES_QUALITY_URL:http://koberp-quality-service:8080}
+          predicates:
+            - Path=/api/qms, /api/qms/**
+
+auth0:
+  audience: ${AUTH0_AUDIENCE:https://koberp}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    org.springframework.security: WARN

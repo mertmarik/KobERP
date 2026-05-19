@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: .
+    container_name: koberp-ai-backend
+    ports:
+      - "8004:8004"
+    env_file:
+      - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - koberp-network
+    restart: unless-stopped
+
+
+volumes:
+  ollama-data:
+
+networks:
+  koberp-network:
+    external: true
+    name: koberp_koberp-network

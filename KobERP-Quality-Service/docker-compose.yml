@@ -1,0 +1,30 @@
+services:
+  koberp-quality-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: koberp-quality-service
+    ports:
+      - "8094:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SERVER_PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/koberpDB?currentSchema=quality
+      - SPRING_DATASOURCE_USERNAME=mert
+      - SPRING_DATASOURCE_PASSWORD=admin
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://dev-0fctiydjurknv8h4.us.auth0.com/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=https://koberp
+      - AUTH0_DOMAIN=dev-0fctiydjurknv8h4.us.auth0.com
+      - AUTH0_CLIENT_ID=2iKj2rBAwx4HQUfeCX2J3GFilppjX0Uk
+      - MINIO_URL=http://host.docker.internal:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin123
+      - MINIO_BUCKET_NAME=qms-documents
+      - MINIO_AUTO_CREATE_BUCKET=true
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+networks:
+  koberp-network:
+    external: true

@@ -1,0 +1,471 @@
+services:
+
+  # =============================================
+  # API GATEWAY — tek giriş noktası (:8000)
+  # =============================================
+  koberp-gateway:
+    build:
+      context: ./KobERP-Gateway
+      dockerfile: Dockerfile
+    container_name: koberp-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - SERVER_PORT=8000
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_AUDIENCE}
+      - SERVICES_USER_URL=http://koberp-user-service:8080
+      - SERVICES_DOCUMENT_URL=http://koberp-document-service:8080
+      - SERVICES_STOCK_URL=http://koberp-stock-service:8080
+      - SERVICES_EMPLOYEE_URL=http://koberp-employee-service:8080
+      - SERVICES_JOBPOST_URL=http://koberp-jobpost-service:8085
+      - SERVICES_SALES_URL=http://koberp-sales-service:8080
+      - SERVICES_PURCHASE_URL=http://koberp-purchasing-service:8080
+      - SERVICES_FINANCE_URL=http://koberp-finance-service:8088
+      - SERVICES_PRODUCTION_URL=http://koberp-production-service:8089
+      - SERVICES_FIELD_URL=http://koberp-fieldservice-service:8090
+      - SERVICES_EXPENSE_URL=http://koberp-expense-service:8080
+      - SERVICES_PROJECT_URL=http://koberp-project-service:8092
+      - SERVICES_FLEET_URL=http://koberp-fleet-service:8080
+      - SERVICES_QUALITY_URL=http://koberp-quality-service:8080
+      - SERVICES_AI_URL=http://koberp-ai-backend:8004
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
+    networks:
+      - koberp-network
+
+  # =============================================
+  # FRONTEND
+  # =============================================
+  koberp-ui:
+    build:
+      context: ./KobERP-ui
+      dockerfile: Dockerfile
+    container_name: koberp-ui
+    ports:
+      - "5173:5173"
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./KobERP-ui:/app
+      - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # =============================================
+  # BACKEND SERVICES (Java / Spring Boot)
+  # =============================================
+
+  # User Service (Ana Backend) - Port 8080
+  koberp-user-service:
+    build:
+      context: ./KobERP-Backend
+      dockerfile: Dockerfile
+    container_name: koberp-user-service
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      # AUTH0_AUDIENCE burada Management API audience olmalı — user service Auth0 Mgmt API çağırır
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - AUTH0_MANAGEMENT_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCE=${AUTH0_AUDIENCE}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - koberp-network
+
+  # Document Service - Port 8081
+  koberp-document-service:
+    build:
+      context: ./KobERP-Document-Service
+      dockerfile: Dockerfile
+    container_name: koberp-document-service
+    ports:
+      - "8081:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - MINIO_URL=http://host.docker.internal:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET_NAME=${MINIO_BUCKET_NAME}
+      - MINIO_AUTO_CREATE_BUCKET=true
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Stock Service - Port 8082
+  koberp-stock-service:
+    build:
+      context: ./KobERP-Stock-Service
+      dockerfile: Dockerfile
+    container_name: koberp-stock-service
+    ports:
+      - "8082:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - MINIO_URL=http://host.docker.internal:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET_NAME=${MINIO_BUCKET_NAME}
+      - MINIO_AUTO_CREATE_BUCKET=true
+      # Flyway: DB manuel kurulmuş, geçmiş migrasyonları baseline olarak işaretle
+      - SPRING_FLYWAY_BASELINE_ON_MIGRATE=true
+      - SPRING_FLYWAY_BASELINE_VERSION=3
+      - SPRING_FLYWAY_SCHEMAS=stock
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Employee Service - Port 8083
+  koberp-employee-service:
+    build:
+      context: ./KobERP-Employee-Service
+      dockerfile: Dockerfile
+    container_name: koberp-employee-service
+    ports:
+      - "8083:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - MINIO_URL=http://host.docker.internal:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET_NAME=${MINIO_BUCKET_NAME}
+      - MINIO_AUTO_CREATE_BUCKET=true
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # JobPost Service - Port 8085
+  koberp-jobpost-service:
+    build:
+      context: ./KobERP-JobPost-Service
+      dockerfile: Dockerfile
+    container_name: koberp-jobpost-service
+    ports:
+      - "8085:8085"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8085
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - MINIO_URL=http://host.docker.internal:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET_NAME=${MINIO_BUCKET_NAME}
+      - MINIO_AUTO_CREATE_BUCKET=true
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Sales Service - Port 8086
+  koberp-sales-service:
+    build:
+      context: ./KobERP-Sales-Service
+      dockerfile: Dockerfile
+    container_name: koberp-sales-service
+    ports:
+      - "8086:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - MINIO_URL=http://host.docker.internal:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET_NAME=${MINIO_BUCKET_NAME}
+      - MINIO_AUTO_CREATE_BUCKET=true
+      - SERVICES_STOCK_URL=http://koberp-stock-service:8080/api
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Purchase Service - Port 8087
+  koberp-purchase-service:
+    build:
+      context: ./KobERP-Purchase-Service
+      dockerfile: Dockerfile
+    container_name: koberp-purchasing-service
+    ports:
+      - "8087:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Production Service - Port 8089
+  koberp-production-service:
+    build:
+      context: ./KobERP-Production-Service
+      dockerfile: Dockerfile
+    container_name: koberp-production-service
+    ports:
+      - "8089:8089"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8089
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - SERVICES_STOCK_URL=http://koberp-stock-service:8080/api
+      - SERVICES_PURCHASE_URL=http://koberp-purchasing-service:8080/api
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Field Service - Port 8090
+  koberp-fieldservice-service:
+    build:
+      context: ./KobERP-FieldService
+      dockerfile: Dockerfile
+    container_name: koberp-fieldservice-service
+    ports:
+      - "8090:8090"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8090
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - SERVICES_STOCK_URL=http://koberp-stock-service:8082/api
+      - SERVICES_SALES_URL=http://koberp-sales-service:8086/api
+      - SERVICES_EMPLOYEE_URL=http://koberp-employee-service:8083/api
+      - SERVICES_AI_URL=http://koberp-ai-backend:8004/api/v1
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Expense Service - Port 8091
+  koberp-expense-service:
+    build:
+      context: ./KobERP-Expense-Service
+      dockerfile: Dockerfile
+    container_name: koberp-expense-service
+    ports:
+      - "8091:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - SERVICES_FINANCE_URL=http://koberp-finance-service:8080
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Project Service - Port 8092
+  koberp-project-service:
+    build:
+      context: ./KobERP-Project-Service
+      dockerfile: Dockerfile
+    container_name: koberp-project-service
+    ports:
+      - "8092:8092"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8092
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - SERVICES_EMPLOYEE_URL=http://koberp-employee-service:8080
+      - SERVICES_AI_URL=http://koberp-ai-backend:8004/api/v1
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Finance Service - Port 8088
+  koberp-finance-service:
+    build:
+      context: ./KobERP-Finance-Service
+      dockerfile: Dockerfile
+    container_name: koberp-finance-service
+    ports:
+      - "8088:8088"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8088
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - SERVICES_SALES_URL=http://koberp-sales-service:8080/api
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Fleet Service - Port 8093
+  koberp-fleet-service:
+    build:
+      context: ./KobERP-Fleet-Service
+      dockerfile: Dockerfile
+    container_name: koberp-fleet-service
+    ports:
+      - "8093:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=fleet
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # Quality Service - Port 8094
+  koberp-quality-service:
+    build:
+      context: ./KobERP-Quality-Service
+      dockerfile: Dockerfile
+    container_name: koberp-quality-service
+    ports:
+      - "8094:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=quality
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - MINIO_URL=http://host.docker.internal:9000
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET_NAME=qms-documents
+      - MINIO_AUTO_CREATE_BUCKET=true
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+  # =============================================
+  # AI BACKEND (Python)
+  # =============================================
+  koberp-ai-backend:
+    build:
+      context: ./KobERP-AI/backend
+      dockerfile: Dockerfile
+    container_name: koberp-ai-backend
+    ports:
+      - "8004:8004"
+    env_file:
+      - ./KobERP-AI/backend/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    networks:
+      - koberp-network
+
+networks:
+  koberp-network:
+    driver: bridge

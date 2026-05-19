@@ -1,0 +1,27 @@
+services:
+  expense-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: koberp-expense-service
+    ports:
+      - 8091:8080
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SERVER_PORT=8080
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:${DB_PORT}/${DB_NAME}?currentSchema=${DB_SCHEMA}
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://${AUTH0_DOMAIN}/
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=${AUTH0_AUDIENCE}
+      - AUTH0_DOMAIN=${AUTH0_DOMAIN}
+      - AUTH0_AUDIENCE=${AUTH0_MANAGEMENT_AUDIENCE}
+      - AUTH0_CLIENT_ID=${AUTH0_CLIENT_ID}
+      - AUTH0_CLIENT_SECRET=${AUTH0_CLIENT_SECRET}
+      - SERVICES_FINANCE_URL=http://koberp-finance-service:8080
+    networks:
+      - koberp-network
+    restart: unless-stopped
+networks:
+  koberp-network:
+    driver: bridge

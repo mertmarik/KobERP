@@ -1,0 +1,73 @@
+name: koberp_mobile
+description: "KobERP Mobile - ERP system mobile companion app"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Navigation
+  go_router: ^14.8.1
+
+  # State management
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # Networking
+  dio: ^5.8.0+1
+
+  # Auth
+  auth0_flutter: ^1.5.0
+
+  # Secure local storage
+  flutter_secure_storage: ^9.2.4
+
+  # Local DB (offline cache)
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # UI helpers
+  shimmer: ^3.0.0
+  fl_chart: ^0.70.2
+  cached_network_image: ^3.4.1
+
+  # Camera & files
+  image_picker: ^1.1.2
+  mobile_scanner: ^5.2.3
+  file_picker: ^8.3.7
+
+  # Connectivity
+  connectivity_plus: ^6.1.4
+
+  # URL launching (maps)
+  url_launcher: ^6.3.1
+
+  # Permissions
+  permission_handler: ^11.4.0
+
+  # Utils
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/

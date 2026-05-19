@@ -1,0 +1,105 @@
+# ========================
+# Environment & Secrets
+# ========================
+.env
+.env.*
+.env.local
+.env.development
+.env.production
+.env.staging
+
+# ========================
+# Spring Boot / Java Config
+# ========================
+**/src/main/resources/application.properties
+**/src/main/resources/application-local.properties
+**/src/main/resources/application-dev.properties
+**/src/main/resources/application-prod.properties
+**/src/main/resources/application-staging.properties
+**/src/main/resources/application-*.properties
+
+# ========================
+# Maven Build Output
+# ========================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ========================
+# IDE Files
+# ========================
+.idea/
+*.iws
+*.iml
+*.ipr
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache
+.apt_generated
+.vscode/
+
+# ========================
+# OS Files
+# ========================
+.DS_Store
+Thumbs.db
+
+# ========================
+# Logs
+# ========================
+*.log
+logs/
+
+# ========================
+# Node / Frontend
+# ========================
+node_modules/
+dist/
+dist-ssr/
+
+# ========================
+# Python (KobERP-AI)
+# ========================
+__pycache__/
+*.py[cod]
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+instance/
+
+# ========================
+# Flutter / Dart (KobERP-Mobile)
+# ========================
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
+**/ios/Pods/
+**/ios/Flutter/Flutter.framework/
+**/ios/Flutter/Flutter.podspec
+build/
+*.dart_tool/
+.dart_tool/
+pubspec.lock
+
+# ========================
+# Docker
+# ========================
+.docker/
+
+# ========================
+# Misc
+# ========================
+*.tmp
+*.temp
+*.swp
+*~
+HELP.md

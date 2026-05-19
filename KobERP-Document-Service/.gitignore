@@ -1,0 +1,19 @@
+target/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+*.class
+*.jar
+*.war
+*.ear
+
+### Environment & Secrets ###
+.env
+.env.*
+application.properties
+application-local.properties
+application-dev.properties
+application-prod.properties
