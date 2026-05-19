@@ -7443,20 +7443,126 @@ body.sidebar-open .chatbot-layout {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, rgba(99,102,241,0.08) 0%, rgba(139,92,246,0.05) 100%);
+  border: 1px solid rgba(99,102,241,0.18);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+}
+
+.admin-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+  justify-content: center;
+}
+
+.admin-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(99,102,241,0.35);
 }
 
 .admin-title {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: #F9FAFB;
   margin: 0;
+  letter-spacing: -0.3px;
 }
 
 .admin-subtitle {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: #94A3B8;
-  margin: 0.25rem 0 0;
+  margin: 0.2rem 0 0;
+}
+
+.admin-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 10px;
+  color: #f87171;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.admin-logout-btn:hover {
+  background: rgba(239,68,68,0.18);
+  border-color: rgba(239,68,68,0.55);
+  color: #fca5a5;
+  box-shadow: 0 0 12px rgba(239,68,68,0.2);
+}
+
+.admin-tab-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 1.5rem;
+  padding: 4px;
+  background: rgba(15,23,42,0.5);
+  border: 1px solid rgba(51,65,85,0.5);
+  border-radius: 12px;
+  width: fit-content;
+}
+
+.admin-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 18px;
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  color: rgba(148,163,184,0.8);
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.admin-tab-btn:hover {
+  color: #e2e8f0;
+  background: rgba(99,102,241,0.08);
+}
+
+.admin-tab-btn.active {
+  background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(139,92,246,0.18));
+  color: #a5b4fc;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(99,102,241,0.2);
+}
+
+.admin-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(99,102,241,0.2);
+  color: #a5b4fc;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-tab-btn.active .admin-tab-count {
+  background: rgba(99,102,241,0.35);
 }
 
 .admin-error {
@@ -7724,7 +7830,22 @@ body.sidebar-open .chatbot-layout {
 }
 
 /* Light theme overrides for admin */
+[data-theme="light"] .admin-header {
+  background: linear-gradient(135deg, rgba(99,102,241,0.06) 0%, rgba(139,92,246,0.04) 100%);
+  border-color: rgba(99,102,241,0.15);
+}
 [data-theme="light"] .admin-title { color: #0F172A; }
+[data-theme="light"] .admin-subtitle { color: #64748B; }
+[data-theme="light"] .admin-tab-bar {
+  background: rgba(241,245,249,0.8);
+  border-color: #E2E8F0;
+}
+[data-theme="light"] .admin-tab-btn { color: #64748B; }
+[data-theme="light"] .admin-tab-btn:hover { color: #334155; background: rgba(99,102,241,0.06); }
+[data-theme="light"] .admin-tab-btn.active { color: #4f46e5; background: rgba(99,102,241,0.1); }
+[data-theme="light"] .admin-tab-count { color: #4f46e5; background: rgba(99,102,241,0.12); }
+[data-theme="light"] .admin-logout-btn { color: #dc2626; background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.25); }
+[data-theme="light"] .admin-logout-btn:hover { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.4); color: #b91c1c; }
 [data-theme="light"] .admin-table-wrapper { background: #FFFFFF; border-color: #E2E8F0; }
 [data-theme="light"] .admin-table th { background: #F8FAFC; color: #475569; }
 [data-theme="light"] .admin-table td { color: #1E293B; border-color: #E2E8F0; }

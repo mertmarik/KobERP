@@ -3,6 +3,7 @@ import { adminService } from '../services/adminService';
 import { useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { adminLogout } from './AdminLoginPage';
+import { ShieldIcon, UsersIcon, BuildingIcon, LogOutIcon } from 'lucide-react';
 
 const AVAILABLE_ROLES = [
   'ERP_ADMIN',
@@ -355,47 +356,35 @@ const AdminPage = () => {
       <div className="admin-container">
         {/* Header */}
         <div className="admin-header">
-          <div>
-            <h1 className="admin-title">Yönetim Paneli</h1>
-            <p className="admin-subtitle">Kullanıcı ve şirket yönetimi</p>
+          <div className="admin-header-left">
+            <div className="admin-header-icon">
+              <ShieldIcon size={22} />
+            </div>
+            <div>
+              <h1 className="admin-title">Yönetim Paneli</h1>
+              <p className="admin-subtitle">Kullanıcı ve şirket yönetimi</p>
+            </div>
           </div>
-          <button
-            onClick={handleAdminLogout}
-            style={{
-              marginLeft: 'auto',
-              padding: '8px 18px',
-              background: 'rgba(239,68,68,0.1)',
-              border: '1px solid rgba(239,68,68,0.4)',
-              borderRadius: '8px',
-              color: '#ef4444',
-              cursor: 'pointer',
-              fontSize: '14px',
-              fontWeight: '500',
-            }}
-          >
+          <button className="admin-logout-btn" onClick={handleAdminLogout}>
+            <LogOutIcon size={15} />
             Çıkış Yap
           </button>
         </div>
 
         {/* Tab Bar */}
-        <div style={{ display: 'flex', gap: 8, marginBottom: 24, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-          {[{ id: 'users', label: `Kullanıcılar (${users.length})` }, { id: 'companies', label: `Şirketler (${companies.length})` }].map(tab => (
+        <div className="admin-tab-bar">
+          {[
+            { id: 'users',     label: 'Kullanıcılar', count: users.length,     Icon: UsersIcon },
+            { id: 'companies', label: 'Şirketler',    count: companies.length, Icon: BuildingIcon },
+          ].map(tab => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              style={{
-                padding: '10px 20px',
-                background: 'none',
-                border: 'none',
-                borderBottom: activeTab === tab.id ? '2px solid #6366f1' : '2px solid transparent',
-                color: activeTab === tab.id ? '#6366f1' : 'rgba(255,255,255,0.6)',
-                cursor: 'pointer',
-                fontSize: '14px',
-                fontWeight: activeTab === tab.id ? '600' : '400',
-                transition: 'all 0.15s',
-              }}
+              className={`admin-tab-btn${activeTab === tab.id ? ' active' : ''}`}
             >
+              <tab.Icon size={15} />
               {tab.label}
+              <span className="admin-tab-count">{tab.count}</span>
             </button>
           ))}
         </div>
